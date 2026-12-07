@@ -59,11 +59,15 @@ test("portfolio content and interactions were migrated", () => {
   assert.match(page, /projects\.filter/);
 });
 
-test("main project roles include color grading where filming and editing are listed", () => {
-  const page = read("data/site.js");
-
-  assert.doesNotMatch(page, /role:\s*"촬영 \/ 편집"/);
-  assert.equal(page.match(/role:\s*"촬영 \/ 편집 \/ 색보정"/g)?.length, 6);
+test("main project roles include color grading where filming and editing are listed", async () => {
+  const source = Buffer.from(read("data/site.js")).toString("base64");
+  const { projects } = await import(`data:text/javascript;base64,${source}`);
+  for (const { title, role } of projects) {
+    const credits = role?.split(" / ") ?? [];
+    if (credits.includes("촬영") && credits.includes("편집")) {
+      assert.ok(credits.includes("색보정"), title);
+    }
+  }
 });
 
 test("archive route content and filtering were migrated", () => {
